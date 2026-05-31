@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Daftar Menu Makanan dan Minuman Kahawa Bui",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique ID for the menu item"
+        },
+        "name": {
+          "type": "string",
+          "description": "Item name"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Makanan", "Minuman"]
+        },
+        "priceUmum": {
+          "type": "number",
+          "description": "Price for general customers"
+        },
+        "priceKaryawan": {
+          "type": "number",
+          "description": "Price for employees"
+        }
+      },
+      "required": ["id", "name", "category", "priceUmum", "priceKaryawan"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Daftar Transaksi Kasir Kahawa Bui",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique transaction ID (e.g., KB-XXXXXX)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO Timestamp of the transaction"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer"
+        },
+        "totalBill": {
+          "type": "number"
+        },
+        "paymentReceived": {
+          "type": "number"
+        },
+        "debt": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Penjualan", "Penjualan TF/QRIS", "Pembayaran Hutang", "Pembayaran Hutang TF/QRIS"]
+        },
+        "items": {
+          "type": "string",
+          "description": "Item description summary text"
+        },
+        "cashier": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "timestamp", "customerName", "totalBill", "paymentReceived", "debt", "paymentMethod", "items", "cashier"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Daftar Pengeluaran Operasional Kahawa Bui",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique expense ID (e.g., EXP-XXXXX)"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Bahan Baku", "Operasional"]
+        },
+        "paymentSource": {
+          "type": "string",
+          "enum": ["Laci Kasir", "Kantong Owner"]
+        }
+      },
+      "required": ["id", "timestamp", "description", "amount", "category", "paymentSource"]
+    }
+  },
+  "firestore": {
+    "/menu/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Koleksi item menu"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Koleksi semua transaksi penjualan dan pembayaran hutang"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Koleksi pengeluaran kas"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kahawa Bui Enterprise",
+  "description": "Enterprise BI & Point of Sale (POS) console for Kahawa Bui coffee shops, incorporating accounts receivables ledgers, expense trackers, and financial comparison reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

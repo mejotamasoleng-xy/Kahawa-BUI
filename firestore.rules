@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // MenuItem validation helper
+    function isValidMenuItem(data) {
+      return data.keys().hasAll(['id', 'name', 'category', 'priceUmum', 'priceKaryawan'])
+        && data.keys().size() == 5
+        && data.id is string && data.id.size() <= 100
+        && data.name is string && data.name.size() <= 200
+        && (data.category == 'Makanan' || data.category == 'Minuman')
+        && data.priceUmum is number && data.priceUmum >= 0
+        && data.priceKaryawan is number && data.priceKaryawan >= 0;
+    }
+
+    // Transaction validation helper
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'customerName', 'totalBill', 'paymentReceived', 'debt', 'paymentMethod', 'items', 'cashier'])
+        && data.keys().size() == 9
+        && data.id is string && data.id.size() <= 100
+        && data.timestamp is string && data.timestamp.size() <= 50
+        && data.customerName is string && data.customerName.size() <= 200
+        && data.totalBill is number && data.totalBill >= 0
+        && data.paymentReceived is number && data.paymentReceived >= 0
+        && data.debt is number && data.debt >= 0
+        && (data.paymentMethod == 'Penjualan' || data.paymentMethod == 'Penjualan TF/QRIS' || data.paymentMethod == 'Pembayaran Hutang' || data.paymentMethod == 'Pembayaran Hutang TF/QRIS')
+        && data.items is string && data.items.size() <= 4000
+        && data.cashier is string && data.cashier.size() <= 100;
+    }
+
+    // Expense validation helper
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'description', 'amount', 'category', 'paymentSource'])
+        && data.keys().size() == 6
+        && data.id is string && data.id.size() <= 100
+        && data.timestamp is string && data.timestamp.size() <= 50
+        && data.description is string && data.description.size() <= 2000
+        && data.amount is number && data.amount >= 0
+        && (data.category == 'Bahan Baku' || data.category == 'Operasional')
+        && (data.paymentSource == 'Laci Kasir' || data.paymentSource == 'Kantong Owner');
+    }
+
+    // Collection: menu
+    match /menu/{itemId} {
+      allow read: if true;
+      allow create, update: if isValidId(itemId) && isValidMenuItem(request.resource.data);
+      allow delete: if isValidId(itemId);
+    }
+
+    // Collection: transactions
+    match /transactions/{transactionId} {
+      allow read: if true;
+      allow create, update: if isValidId(transactionId) && isValidTransaction(request.resource.data);
+      allow delete: if isValidId(transactionId);
+    }
+
+    // Collection: expenses
+    match /expenses/{expenseId} {
+      allow read: if true;
+      allow create, update: if isValidId(expenseId) && isValidExpense(request.resource.data);
+      allow delete: if isValidId(expenseId);
+    }
+  }
+}
